@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Album Ucapan — Demo</title>
+  <style>
+    :root{--bg:#f7f7f8;--card:#fff;--accent:#2b6cb0}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:var(--bg);color:#111}
+    header{padding:1rem;display:flex;align-items:center;gap:1rem;background:linear-gradient(90deg,#fff,transparent);box-shadow:0 1px 0 rgba(0,0,0,0.04)}
+    header h1{font-size:1.05rem;margin:0}
+    .container{max-width:980px;margin:1rem auto;padding:0 1rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.9rem}
+    .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(20,20,20,0.05);display:flex;flex-direction:column}
+    .card img{width:100%;height:160px;object-fit:cover;display:block}
+    .meta{padding:0.6rem 0.8rem;flex:1;display:flex;flex-direction:column;gap:0.4rem}
+    .meta p{margin:0;font-size:0.92rem}
+    .meta small{color:#555}
+    .actions{display:flex;gap:0.4rem;margin-top:auto}
+    .btn{background:transparent;border:1px solid #eee;padding:0.45rem 0.6rem;border-radius:8px;font-size:0.85rem;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+
+    /* Modal (lightbox) */
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,0.55);z-index:60}
+    .modal.open{display:grid}
+    .modal-content{background:#fff;border-radius:10px;max-width:920px;width:94%;max-height:86vh;overflow:auto}
+    .modal-content img{width:100%;height:auto;display:block;border-radius:10px 10px 0 0}
+    .modal-footer{padding:0.8rem}
+
+    /* small helpers */
+    .center{text-align:center}
+    footer{padding:1rem;text-align:center;color:#666;font-size:0.9rem}
+
+    @media (max-width:420px){.card img{height:140px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#f6ad55,#ed64a6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">AU</div>
+    <h1>Album Ucapan — buka lewat HP dengan link</h1>
+  </header>
+
+  <main class="container">
+    <!-- Info singkat -->
+    <p style="margin-bottom:1rem;color:#333">Klik gambar untuk memperbesar. Gunakan tombol <strong>Bagikan</strong> di modal jika HP Anda mendukung Web Share API, atau salin link halaman ini lalu buka di HP.</p>
+
+    <!-- Gallery grid -->
+    <section class="grid" id="gallery">
+      <!-- Contoh kartu — ganti src ke file/folder Anda -->
+      <article class="card">
+        <img src="https://picsum.photos/id/1015/800/600" alt="Ucapan 1" loading="lazy" data-title="Selamat, semoga bahagia!">
+        <div class="meta">
+          <p>Selamat, semoga bahagia!</p>
+          <small>— Dari: Rina</small>
+          <div class="actions">
+            <button class="btn open">Buka</button>
+            <a class="btn" download="ucapan1.jpg" href="https://picsum.photos/id/1015/1200/900">Unduh</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="https://picsum.photos/id/1025/800/600" alt="Ucapan 2" loading="lazy" data-title="Happy moments together">
+        <div class="meta">
+          <p>Happy moments together</p>
+          <small>— Dari: Agus</small>
+          <div class="actions">
+            <button class="btn open">Buka</button>
+            <a class="btn" download="ucapan2.jpg" href="https://picsum.photos/id/1025/1200/900">Unduh</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tambahkan kartu lain sesuai kebutuhan -->
+    </section>
+
+  </main>
+
+  <!-- Modal lightbox -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <img id="modalImg" src="" alt="">
+      <div class="modal-footer">
+        <div style="display:flex;gap:0.5rem;align-items:center;justify-content:space-between">
+          <div>
+            <strong id="modalTitle"></strong>
+            <div id="modalCredit" style="font-size:0.9rem;color:#666"></div>
+          </div>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn" id="closeBtn">Tutup</button>
+            <a id="downloadBtn" class="btn" href="#" download>Unduh</a>
+            <button class="btn primary" id="shareBtn">Bagikan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Album sederhana • Ganti gambar dengan file Anda sendiri untuk personalisasi</footer>
+
+  <script>
+    // Cari semua tombol buka dan beri aksi modal
+    const gallery = document.getElementById('gallery');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalCredit = document.getElementById('modalCredit');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    gallery.addEventListener('click', e => {
+      const btn = e.target.closest('.open');
+      if (!btn) return;
+      const card = btn.closest('.card');
+      const img = card.querySelector('img');
+      openModal(img.src.replace('/800/600','/1200/900'), img.alt || '', card.querySelector('small')?.textContent || '');
+    });
+
+    function openModal(src, title, credit){
+      modalImg.src = src;
+      modalImg.alt = title;
+      modalTitle.textContent = title;
+      modalCredit.textContent = credit;
+      downloadBtn.href = src;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+    }
+
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      modalImg.src = '';
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Share API
+    shareBtn.addEventListener('click', async () => {
+      if (navigator.share) {
+        try{
+          await navigator.share({title: modalTitle.textContent || 'Ucapan', text: modalCredit.textContent || '', url: window.location.href});
+        }catch(err){console.warn('share error', err)}
+      } else {
+        // fallback: salin link
+        await navigator.clipboard.writeText(window.location.href);
+        alert('Link disalin ke clipboard. Buka dan bagikan di HP.');
+      }
+    });
+  </script>
+
+  <!--
+    Petunjuk penggunaan singkat:
+    1) Simpan file ini sebagai album-ucapan.html
+    2) Ganti src gambar dengan file/gambar Anda. Jika ingin menyertakan gambar lokal, masukkan file dalam folder "images/" lalu gunakan "images/nama.jpg".
+    3) Untuk diakses lewat HP, upload file ini ke hosting statis (GitHub Pages, Netlify, Vercel, atau hosting web Anda). Contoh singkat di README terlampir.
+
+    Hosting singkat:
+    - GitHub Pages: buat repo baru, upload file, aktifkan Pages pada branch main (atau gunakan folder /docs). URL: https://username.github.io/repo
+    - Netlify: drag-and-drop folder berisi file ke app.netlify.com/drop -> akan dapatkan URL publik.
+
+    Tips: kompres gambar (tinypng.com), gunakan format webp bila perlu, dan pastikan <meta name="viewport"> ada (sudah ada di head) supaya tampil bagus di HP.
+  -->
+</body>
+</html>
